@@ -1,3 +1,4 @@
+export const maxDuration = 60;
 // ============================================
 // Websites History API Route — GET & DELETE /api/websites/history
 // Fetches or removes user-scoped rows from Supabase `generated_websites`

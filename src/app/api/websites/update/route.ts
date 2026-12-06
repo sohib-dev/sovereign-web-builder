@@ -1,3 +1,4 @@
+export const maxDuration = 60;
 // ============================================
 // Zero-Token Live Website Update API — POST /api/websites/update
 // Updates persisted HTML directly in Supabase for an existing slug/id
