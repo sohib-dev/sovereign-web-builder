@@ -61,18 +61,29 @@ export async function generateWebsiteWithGemini(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const modelName = input.tier === "pro" ? "gemini-3.8-flash" : "gemini-3.5-flash-lite";
-  const model = genAI.getGenerativeModel({ model: modelName });
+  // Always use gemini-3.8-flash with thinking disabled & maxOutputTokens capped for lightning-fast 12-20s speed
+  const model = genAI.getGenerativeModel({
+    model: "gemini-3.8-flash",
+    generationConfig: {
+      maxOutputTokens: 8192,
+      // Disable thinking overhead to start code generation immediately
+      thinkingConfig: { thinkingBudget: 0 },
+    } as any,
+  });
 
   const systemInstruction = [
-    "You are an expert web designer and frontend engineer.",
-    "Generate a complete, self-contained, single-file HTML5 document (<!DOCTYPE html> ... </html>) with embedded <style> and <script>.",
-    "Make it visually polished, responsive on mobile/tablet/desktop, accessible, and interactive.",
-    "Use clean modern CSS (flexbox/grid, custom properties, smooth transitions) and realistic copy matching the user's prompt.",
-    "Return ONLY raw HTML without markdown code fences or commentary.",
+    "You are an elite 3D frontend engineer.",
+    "Output a clean, single-file self-contained HTML website under 250 lines.",
+    "Include Three.js r128 CDN and Tailwind CDN in the head.",
+    "Create a stunning interactive 3D WebGL canvas background or interactive 3D objects using Three.js.",
+    "Use Tailwind CSS for all typography, layouts, cards, and buttons.",
+    "CRITICAL CONSTRAINTS:",
+    "1. SINGLE-CALL ARCHITECTURE: Return the complete ready-to-render HTML document in one single response.",
+    "2. NO COMMENTS OR FILLER TEXT: Output ZERO code comments, ZERO explanation, and ZERO markdown wrapper.",
+    "3. Self-contained valid HTML5 starting with <!DOCTYPE html> and ending with </html>.",
   ].join(" ");
 
-  const fullPrompt = `${systemInstruction}\n\nCategory/Template: ${input.category || "general"}\nUser Request: ${input.prompt}`;
+  const fullPrompt = `${systemInstruction}\n\nCategory: ${input.category || "general"}\nUser Request: ${input.prompt}`;
 
   const result = await model.generateContent(fullPrompt);
   const rawText = result.response.text();
@@ -91,3 +102,4 @@ export async function generateWebsiteWithGemini(
     html_content: htmlContent,
   };
 }
+
